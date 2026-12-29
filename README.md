@@ -28,7 +28,7 @@
 ```
 Pi状态面板/
 ├── README.md
-├── LICENSE                    # MIT
+├── LICENSE                    # MITNC-1.1
 ├── AGENTS.md / PLAN.md        # 开发约定与计划
 ├── install.sh / uninstall.sh  # 本机安装/卸载脚本（不修改 xfconf）
 ├── review/                    # 安装/验证记录与截图
@@ -149,4 +149,4 @@ bash -n install.sh uninstall.sh
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。Copyright (c) 2026 JiangXingChi.
+MITNC-1.1，见 [LICENSE](LICENSE)。Copyright (c) 2026 JiangXingChi.
