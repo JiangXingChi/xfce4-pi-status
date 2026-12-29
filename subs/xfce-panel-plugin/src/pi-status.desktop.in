@@ -1,0 +1,9 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=Pi 状态
+Comment=显示 Pi 的工作状态
+Icon=utilities-system-monitor
+X-XFCE-Module=pi-status
+X-XFCE-Internal=false
+X-XFCE-API=2.0
