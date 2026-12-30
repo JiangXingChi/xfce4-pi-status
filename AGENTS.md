@@ -19,6 +19,8 @@ Xfce 面板以竖排红绿灯显示本机 Pi（pi-coding-agent）忙闲状态（
 - 无 meson，用 `src/Makefile` 直接 gcc；pkg-config 包 `libxfce4panel-2.0 gtk+-3.0 glib-2.0`
 - 面板重载：本会话 `xfce4-panel -r` 不可靠，实测结束旧面板进程后由 xfce4-session 自动拉起（或 `setsid xfce4-panel`）；插件登记用 xfconf-query（先备份 `xfconf-query -c xfce4-panel -l -v`）
 - 安装/端到端验证见 `review/install-verification.md`；新开 Pi 会话或 `/reload` 后扩展才生效
+- 常驻桥接服务不一定会加载本扩展：`pi-weixin-connect` 以 `--no-extensions` 隔离启动（0.2.2 起可用 `~/.pi/agent/pi-weixin-connect.json` 的 `extensions` 数组显式加载 `~/.pi/agent/extensions/pi-status.ts`）；`pi-qq-connect` 虽为 auto 发现，但旧常驻 `pi` 子进程只保留启动时的扩展，装完扩展需 `systemctl --user restart pi-qq-connect`（微信同名服务同理）
+- 验证各会话是否被面板统计：看 `$XDG_RUNTIME_DIR/pi-status/` 下是否有对应 `pi` 进程的 `<pid>.kv`（微信/QQ 常驻会话空闲时也应各有一份 `state=idle`）
 - 参考项目：`~/Agent/Temp/pi-status-refs/`（仅终端实现，可参考事件用法）
 - 文档：`~/.pi/agent/install/releases/1.10.0/node_modules/@earendil-works/pi-coding-agent/docs/`（extensions.md、rpc.md、rpc-commands.md、json.md）
 
