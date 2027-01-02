@@ -6,7 +6,7 @@
 ## 文件
 ```
 subs/pi-extension/
-├── src/pi-status.ts        # 扩展源码（唯一交付源码，头部 SPDX MIT / 版权行）
+├── src/pi-status.ts        # 扩展源码（唯一交付源码，头部 SPDX LicenseRef-MITNC-1.1 / 版权行）
 ├── output/                 # 通过测试后复制一份 pi-status.ts（本地副本，.gitignore 忽略）
 ├── review/                 # 审查记录
 ├── tmp/                    # 测试临时目录（RPC 测试的 cwd 等；仅 test_rpc.py 保留入库）

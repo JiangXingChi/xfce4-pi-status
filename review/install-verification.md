@@ -52,3 +52,12 @@
 - 脚本验证：`bash -n install.sh uninstall.sh`、`./install.sh --help`、`./uninstall.sh --help`、`./install.sh --dry-run`、`./uninstall.sh --dry-run` 均通过；dry-run 仅打印操作，未调用 sudo、未写入文件。
 - 代码验证：扩展 `python3 tmp/test_rpc.py` → `OVERALL PASSED=True`（`idle→busy→idle`、退出/SIGTERM 清理 `.kv` 与 `.kv.tmp`、无测试 pid 残留）；面板 `make clean && make CC=gcc` 零警告、导出 `xfce_panel_module_construct`、`ldd -r` 无未解析符号、`tmp/test_pi_status` → `ALL TESTS PASSED`（含 ASan/UBSan 复跑）；`src` 与 `output` 副本同步。
 - 行为未变：状态目录/权限/协议字段/事件映射/原子写、面板三灯配色与顺序/tooltip 文案/1s+GFileMonitor 刷新/`/proc` 过滤/无文字无配置/about 菜单均保持原样。
+
+
+## 两灯改版安装与验证（2027-01-02）
+
+- 需求：因 QQ/微信常驻会话让 Pi 几乎一直在线，去掉红灯，只保留绿（忙）/黄（闲）；离线时两灯都熄灭（用户选方案 1）。
+- 实现：`src/pi-status.c` 改为竖排两灯（初始尺寸 18×24），`PiStatusKind` 仍保留三态供 tooltip 使用；离线时两灯均暗。
+- 验证：`make clean && make CC=gcc` 零警告；`nm -D` 导出 `xfce_panel_module_construct`；`ldd -r` 无未解析符号；`-fanalyzer` 通过；`tmp/test_pi_status` 与 ASan/UBSan 复跑 `ALL TESTS PASSED`；扩展 `tmp/test_rpc.py` → `OVERALL PASSED=True`。
+- 安装：重编后安装 `libpi-status.so` 到 `/usr/lib/xfce4/panel/plugins/`、`pi-status.desktop` 到 `/usr/share/xfce4/panel/plugins/`，并更新 `~/.pi/agent/extensions/pi-status.ts`；结束旧 `xfce4-panel` 后 `setsid xfce4-panel` 拉起，确认 wrapper-2.0 进程加载 `libpi-status.so` 且 panel maps 含该库。
+- 端到端截图：本机 Xfce 4.20 面板最左侧实际显示两灯，忙时上绿灯亮、闲时下黄灯亮，见 `review/two-lamps.png`。

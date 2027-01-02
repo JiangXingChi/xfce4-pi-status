@@ -157,3 +157,11 @@ ASAN_OPTIONS=detect_leaks=1 /tmp/test_pi_status_asan "$PWD/tmp"
   - `gcc -O2 -Wall -Wextra -o tmp/test_pi_status tmp/test_pi_status.c ... && ./tmp/test_pi_status "$PWD/tmp"` → exit 0，`ALL TESTS PASSED`（33 项 ok）。
   - ASan/UBSan 重跑（临时 `/tmp/test_pi_status_asan`，已删除）→ exit 0，`ALL TESTS PASSED`，无 ASan/UBSan/泄漏报告。
   - `output/libpi-status.so` 为上述 `make` 最新产物（19:16）。
+
+## 2027-01-02 两灯改版
+
+- 显示改为竖排两灯：上绿＝忙、下黄＝闲；离线（无会话）时两灯都熄灭；`PiStatusKind` 与 tooltip 文案不变。
+- 初始尺寸 18×24；`make clean && make CC=gcc` 零警告，`nm -D` 导出 `xfce_panel_module_construct`，`ldd -r` 无未解析符号，`-fanalyzer` 通过。
+- `tmp/test_pi_status`（`-O2 -Wall -Wextra`）与 ASan/UBSan 复跑均 `ALL TESTS PASSED`。
+- 源码许可证头改为 `SPDX-License-Identifier: LicenseRef-MITNC-1.1`。
+- 安装并重载面板后实拍 `review/two-lamps.png`（忙绿灯/闲黄灯）。

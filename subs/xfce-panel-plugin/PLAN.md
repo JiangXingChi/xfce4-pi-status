@@ -6,7 +6,7 @@
 ## 文件
 ```
 subs/xfce-panel-plugin/
-├── src/pi-status.c               # 插件源码 + 聚合/格式化逻辑（头部 SPDX MIT / 版权行）
+├── src/pi-status.c               # 插件源码 + 聚合/格式化逻辑（头部 SPDX LicenseRef-MITNC-1.1 / 版权行）
 ├── src/pi-status.desktop.in      # 插件描述文件（安装时改名为 pi-status.desktop）
 ├── src/Makefile                  # gcc + pkg-config，产物 ../output/libpi-status.so
 ├── output/libpi-status.so        # 编译产物（本地副本，.gitignore 忽略，由 make 重新生成）
@@ -28,7 +28,7 @@ subs/xfce-panel-plugin/
 - 构造：
   - 创建 GtkDrawingArea（初始尺寸 18×24，"draw" 回调里用 Cairo 自绘竖排两灯）；`gtk_container_add(GTK_CONTAINER(plugin), area)`；`xfce_panel_plugin_add_action_widget(plugin, area)`（无点击动作，仅保证 tooltip/事件正常）；`gtk_widget_set_has_tooltip(area, TRUE)`
   - `xfce_panel_plugin_menu_show_about(plugin)`；接 `about` 信号，回调里用 `gtk_show_about_dialog(NULL, ...)`（libxfce4panel-2.0 没有 `xfce_panel_plugin_about()`）。
-  - 接 `size-changed`（重绘并返回 TRUE）、`mode-changed`（记录模式并重绘；红绿灯始终竖排）、`free-data`（断开 plugin/monitor 信号、移除 source、取消 monitor、释放状态结构）。
+  - 接 `size-changed`（重绘并返回 TRUE）、`mode-changed`（记录模式并重绘；两灯始终竖排）、`free-data`（断开 plugin/monitor 信号、移除 source、取消 monitor、释放状态结构）。
   - 不读写 xfconf，无配置项。
 - 数据刷新：
   - 1 秒 `g_timeout_add_seconds(1, ...)` 全量扫描目录；
@@ -72,6 +72,6 @@ subs/xfce-panel-plugin/
 ## 验收
 1. `cd src && make` 零警告（-Wall -Wextra），产物 `output/libpi-status.so`。
 2. `nm -D output/libpi-status.so | grep xfce_panel_module_construct` 有定义；`ldd` 无未解析库。
-3. 代码自查：无内存泄漏/越界（GKeyFile、GList、GError 释放正确）；垂直模式隐藏 label；`free-data` 清理 timer + monitor 并断开相关信号。
+3. 代码自查：无内存泄漏/越界（GKeyFile、GList、GError 释放正确）；`free-data` 清理 timer + monitor 并断开相关信号。
 4. 不安装到系统目录（主代理统一安装与重载面板）；本地只编译。
 5. 可在 `review/` 记录编译输出与符号检查结果。

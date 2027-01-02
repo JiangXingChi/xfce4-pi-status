@@ -12,7 +12,7 @@ Xfce 面板上实时显示本机 Pi（pi-coding-agent）的忙闲状态与数量
 ```
 /home/teacat/Agent/Core/应用/Pi状态面板/
 ├── README.md                # 仓库说明（功能/结构/安装/协议/构建测试）
-├── LICENSE                  # MIT（Copyright (c) 2026 JiangXingChi）
+├── LICENSE                  # MITNC-1.1（Copyright (c) 2026 JiangXingChi）
 ├── .gitignore               # 忽略 tmp/、output/、*.so、*.kv 等本地产物
 ├── install.sh               # 本机安装脚本（支持 --dry-run / --help）
 ├── uninstall.sh             # 本机卸载脚本（不修改 xfconf）
@@ -21,13 +21,13 @@ Xfce 面板上实时显示本机 Pi（pi-coding-agent）的忙闲状态与数量
     ├── pi-extension/        # Pi 扩展（写状态文件）
     │   ├── src/pi-status.ts
     │   ├── output/          # 本地安装副本（gitignore，可重新生成）
-    │   ├── {data,review,tmp}/
+    │   ├── {review,tmp}/
     │   ├── PLAN.md
     │   └── AGENTS.md
     └── xfce-panel-plugin/   # Xfce 面板插件（读状态文件并显示）
         ├── src/{pi-status.c, pi-status.desktop.in, Makefile}
         ├── output/          # 本地编译产物 libpi-status.so（gitignore）
-        ├── {data,review,tmp}/
+        ├── {review,tmp}/
         ├── PLAN.md
         └── AGENTS.md
 ```
@@ -62,7 +62,7 @@ Xfce 面板上实时显示本机 Pi（pi-coding-agent）的忙闲状态与数量
 - 面板：`subs/xfce-panel-plugin` 编译出 `libpi-status.so`，装到 `/usr/lib/xfce4/panel/plugins/`（sudo），desktop 装到 `/usr/share/xfce4/panel/plugins/`；重启面板使配置生效（本会话 `xfce4-panel -r` 不可靠，结束面板进程后由 xfce4-session 拉起）；备份后通过 xfconf-query 加入 `panel-1/plugin-ids`。安装与端到端结果见 `review/install-verification.md`。
 
 ## 仓库包装（2026-12-29 优化）
-- 根目录补充 `README.md`（中文，含截图引用 `review/two-lamps.png`）、MIT `LICENSE`（2026 JiangXingChi，两个源文件头部已加 SPDX/版权行）、`.gitignore`。
+- 根目录补充 `README.md`（中文，含截图引用 `review/two-lamps.png`）、MITNC-1.1 `LICENSE`（2026 JiangXingChi，两个源文件头部已加 SPDX/版权行）、`.gitignore`。
 - `.gitignore` 忽略 `tmp/` 运行产物、`subs/*/output/` 本地产物、`*.so`、`*.kv`/`*.kv.tmp` 测试残留与 `output-xfce4-panel-backup.txt`；保留 `review/` 文档截图和两个测试源码（`subs/pi-extension/tmp/test_rpc.py`、`subs/xfce-panel-plugin/tmp/test_pi_status.c`）。
 - `install.sh`：复制扩展 `src/pi-status.ts` 到 `~/.pi/agent/extensions/pi-status.ts`，调用 `make` 编译面板插件并安装 `.so` 与 `.desktop`（必要时 sudo），支持 `--dry-run`/`--help`，可重复运行；**不修改 xfconf 面板配置、不重启面板**，只打印下一步提示。
 - `uninstall.sh`：删除上述已安装文件（系统文件用 sudo），支持 `--dry-run`/`--help`，不修改 xfconf。

@@ -6,9 +6,9 @@ Xfce 面板以竖排两盏灯显示本机 Pi（pi-coding-agent）忙闲状态（
 ## 结构
 - `subs/pi-extension/`：Pi 扩展，监听生命周期事件写状态文件
 - `subs/xfce-panel-plugin/`：Xfce GTK3 外挂面板插件，读状态文件显示
-- `README.md` / `LICENSE`（MIT, 2026 JiangXingChi）/ `.gitignore`：仓库文档、许可与忽略规则
+- `README.md` / `LICENSE`（MITNC-1.1, 2026 JiangXingChi）/ `.gitignore`：仓库文档、许可与忽略规则
 - `install.sh` / `uninstall.sh`：本机安装/卸载脚本（bash，支持 `--dry-run`/`--help`，不修改 xfconf、不重启面板）
-- `review/`：安装/端到端验证记录、截图与 Round 1-4 审改历史（保留不删）
+- `review/`：安装/端到端验证记录、截图与 Round 1-4 及两灯改版 Round 5-7 审改历史（保留不删）
 - 契约、目标、安装与验证见 `PLAN.md` 与两个子项目的 `PLAN.md`
 
 ## 关键事实
@@ -26,7 +26,7 @@ Xfce 面板以竖排两盏灯显示本机 Pi（pi-coding-agent）忙闲状态（
 
 ## 开发约定
 - 两个子项目各自维护 PLAN.md / AGENTS.md / src / output / review / tmp
-- 两个源文件头部有 `SPDX-License-Identifier: MIT` 与 `Copyright (c) 2026 JiangXingChi`；仓库许可为根 `LICENSE`
+- 两个源文件头部有 `SPDX-License-Identifier: LicenseRef-MITNC-1.1` 与 `Copyright (c) 2026 JiangXingChi`；仓库许可为根 `LICENSE`（MITNC-1.1）
 - `.gitignore` 忽略 `tmp/` 产物、`subs/*/output/`、`*.so`、`*.kv`/`*.kv.tmp` 与 `output-xfce4-panel-backup.txt`，但保留两个测试源码（`subs/pi-extension/tmp/test_rpc.py`、`subs/xfce-panel-plugin/tmp/test_pi_status.c`）和 `review/` 文档截图
 - `subs/*/output/` 为本地安装/构建副本（不入库）；修改 `src/pi-status.ts` 后仍需同步复制到 `subs/pi-extension/output/pi-status.ts` 并确保 `output/libpi-status.so` 为最新 `make` 产物
 - `install.sh` 从 `src/pi-status.ts` 复制扩展到用户目录，编译面板并安装系统文件（需要时 sudo）；不自动改 xfconf，只打印下一步提示；本地不执行真实 sudo 安装

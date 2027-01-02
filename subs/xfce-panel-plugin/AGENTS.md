@@ -6,7 +6,7 @@ Xfce 4.20 外挂面板插件（GTK3 + libxfce4panel-2.0），读取 `pi-extensio
 ## 文件
 ```
 subs/xfce-panel-plugin/
-├── src/pi-status.c           # 插件源码 + 聚合/格式化逻辑（头部含 SPDX MIT 与版权行）
+├── src/pi-status.c           # 插件源码 + 聚合/格式化逻辑（头部含 SPDX LicenseRef-MITNC-1.1 与版权行）
 ├── src/pi-status.desktop.in  # 插件描述文件（安装时改名为 pi-status.desktop）
 ├── src/Makefile              # gcc + pkg-config，产物 ../output/libpi-status.so
 ├── output/libpi-status.so    # 本地编译产物（.gitignore 忽略，由 make 重新生成）

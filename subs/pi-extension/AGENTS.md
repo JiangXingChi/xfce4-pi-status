@@ -5,7 +5,7 @@ Pi 扩展（单文件 TypeScript），监听会话/agent 生命周期事件，�
 状态目录供 Xfce 面板插件读取。状态只有 `busy` / `idle`。
 
 ## 文件
-- `src/pi-status.ts`：唯一扩展源码（提交/测试对象，头部含 SPDX MIT 与版权行）
+- `src/pi-status.ts`：唯一扩展源码（提交/测试对象，头部含 SPDX LicenseRef-MITNC-1.1 与版权行）
 - `output/pi-status.ts`：实测通过后的源码副本（本地副本，已被 `.gitignore` 忽略；根 `install.sh` 直接从 `src/` 安装，也可手动复制此副本到 `~/.pi/agent/extensions/pi-status.ts`）
 - `PLAN.md`：本子项目契约与验收
 - `review/test-log.md`：RPC 实测记录（命令、关键输出、状态转换、清理）

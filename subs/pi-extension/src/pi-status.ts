@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
 // Copyright (c) 2026 JiangXingChi
 //
 // Pi extension that publishes this process's busy/idle state for the Xfce panel plugin.

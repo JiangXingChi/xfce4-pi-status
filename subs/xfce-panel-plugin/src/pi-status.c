@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-MITNC-1.1
  * Copyright (c) 2026 JiangXingChi
  *
  * pi-status.c - Xfce panel plugin showing local Pi session status.
@@ -203,7 +203,7 @@ pi_status_scan_dir (const gchar *dir_path, PiStatusCounts *counts)
     g_dir_close (dir);
 }
 
-/* Translate the current counts into the traffic-light kind and tooltip. */
+/* Translate the current counts into the lamp kind and tooltip. */
 static void
 pi_status_format (const PiStatusCounts *counts,
                   PiStatusKind *kind,
@@ -338,7 +338,7 @@ pi_status_plugin_size_changed (XfcePanelPlugin *plugin,
     return TRUE;
 }
 
-/* ---- traffic light drawing ---- */
+/* ---- two-lamp drawing ---- */
 
 static void
 pi_status_draw_lamp (cairo_t *cr,
