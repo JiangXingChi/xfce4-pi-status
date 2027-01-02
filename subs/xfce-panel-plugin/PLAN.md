@@ -1,7 +1,7 @@
 # xfce-panel-plugin 子项目 计划 v1
 
 ## 目标
-写一个 Xfce 4.20 外挂面板插件（GTK3 + libxfce4panel-2.0），读取 Pi 扩展写的状态文件，在面板用红绿灯显示 Pi 的忙闲状态（会话数量只在 tooltip）。
+写一个 Xfce 4.20 外挂面板插件（GTK3 + libxfce4panel-2.0），读取 Pi 扩展写的状态文件，在面板用竖排两盏灯（绿/黄）显示 Pi 的忙闲状态（会话数量只在 tooltip）。
 
 ## 文件
 ```
@@ -26,7 +26,7 @@ subs/xfce-panel-plugin/
 ## 插件实现
 - `XFCE_PANEL_PLUGIN_REGISTER (pi_status_construct)`，模块名 `pi-status` → `libpi-status.so`。
 - 构造：
-  - 创建 GtkDrawingArea（初始尺寸 18×32，"draw" 回调里用 Cairo 自绘竖排三灯）；`gtk_container_add(GTK_CONTAINER(plugin), area)`；`xfce_panel_plugin_add_action_widget(plugin, area)`（无点击动作，仅保证 tooltip/事件正常）；`gtk_widget_set_has_tooltip(area, TRUE)`
+  - 创建 GtkDrawingArea（初始尺寸 18×24，"draw" 回调里用 Cairo 自绘竖排两灯）；`gtk_container_add(GTK_CONTAINER(plugin), area)`；`xfce_panel_plugin_add_action_widget(plugin, area)`（无点击动作，仅保证 tooltip/事件正常）；`gtk_widget_set_has_tooltip(area, TRUE)`
   - `xfce_panel_plugin_menu_show_about(plugin)`；接 `about` 信号，回调里用 `gtk_show_about_dialog(NULL, ...)`（libxfce4panel-2.0 没有 `xfce_panel_plugin_about()`）。
   - 接 `size-changed`（重绘并返回 TRUE）、`mode-changed`（记录模式并重绘；红绿灯始终竖排）、`free-data`（断开 plugin/monitor 信号、移除 source、取消 monitor、释放状态结构）。
   - 不读写 xfconf，无配置项。
@@ -35,12 +35,12 @@ subs/xfce-panel-plugin/
   - `GFileMonitor` monitor 目录变化也触发立即重扫（monitor 回调里调用同一个 refresh 函数；注意 refresh 在 GTK 主线程做）；
   - 扫描：`g_dir_open(dir)`，只处理 `.kv` 结尾；`pi_status_load_key_file()`（`g_file_get_contents` + 补组头 + `g_key_file_load_from_data`）；解析 `pid`、`state`（仅 `busy`/`idle` 计入）；`g_file_test("/proc/<pid>", G_FILE_TEST_EXISTS)` 判断存活；统计 `busy_count` 与 `total_count`。
   - 目录不存在：视为离线（不报错、不刷屏日志）。
-- 显示规则（2026-12-29 改为红绿灯样式）：
-  - 面板上用 Cairo 自绘竖排三灯信号灯（GtkDrawingArea，18×32 起），外壳深色圆角，未点亮灯用对应颜色低透明度，亮灯用径向渐变 + 光晕
-  - 灯序（上到下）：绿＝忙（`busy_count > 0`）、黄＝闲（有会话但都不忙）、红＝离线（无会话）
+- 显示规则（2027-01-02 由三灯红绿灯改为两灯）：
+  - 面板上用 Cairo 自绘竖排两灯（GtkDrawingArea，18×24 起），外壳深色圆角，未点亮灯用对应颜色低透明度，亮灯用径向渐变 + 光晕
+  - 灯序（上到下）：绿＝忙（`busy_count > 0`）、黄＝闲（有会话但都不忙）；离线（无会话）时两灯都熄灭（因 QQ/微信常驻会话让 Pi 几乎总在线，不再画红灯）
   - 面板上不显示任何文字/数字；数字只在 tooltip 里
   - tooltip：`Pi：工作中 N / 共 M 个会话` / `Pi：空闲，共 M 个会话` / `Pi：没有运行中的会话`
-  - `mode-changed` / `size-changed` 只触发重绘（红绿灯始终竖排，按 allocation 自适应尺寸）。
+  - `mode-changed` / `size-changed` 只触发重绘（两灯始终竖排，按 allocation 自适应尺寸）。
 - 代码风格：C99、GLib 内存管理规范、无编译警告（`-Wall -Wextra`）；日志用 `g_message`/`g_debug`，不刷屏。
 - Makefile：
   ```make

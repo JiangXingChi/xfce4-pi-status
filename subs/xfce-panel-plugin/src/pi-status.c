@@ -6,8 +6,8 @@
  *
  * Reads state files written by the Pi status extension:
  *   <runtime-dir>/pi-status/<pid>.kv  (key=value lines)
- * and displays a vertical traffic light: green = busy, yellow = idle,
- * red = offline.
+ * and displays a vertical two-lamp indicator: green = busy, yellow = idle;
+ * offline leaves both lamps dim.
  */
 
 #include <gtk/gtk.h>
@@ -412,29 +412,23 @@ pi_status_plugin_draw (GtkWidget *widget,
     cairo_close_path (cr);
     cairo_fill (cr);
 
-    /* Lamps: green top (busy), yellow middle (idle), red bottom (offline). */
+    /* Lamps: green top (busy), yellow bottom (idle); both dim when offline. */
     diameter = MIN ((width - 2.0 * margin - 4.0),
-                    (height - 2.0 * margin - 2.0 * gap - 4.0) / 3.0);
+                    (height - 2.0 * margin - gap - 4.0) / 2.0);
     if (diameter <= 1.0)
         return TRUE;
 
     radius = diameter / 2.0;
     x = width / 2.0;
-    top = (height - (3.0 * diameter + 2.0 * gap)) / 2.0 + radius;
+    top = (height - (2.0 * diameter + gap)) / 2.0 + radius;
 
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < 2; i++)
     {
-        gdouble r = (i == 0) ? 0.19 : ((i == 1) ? 0.78 : 0.87);
-        gdouble g = (i == 0) ? 0.76 : ((i == 1) ? 0.76 : 0.10);
-        gdouble b = (i == 0) ? 0.47 : ((i == 1) ? 0.12 : 0.10);
-        gboolean active = FALSE;
-
-        if (i == 0)
-            active = (kind == PI_STATUS_KIND_BUSY);
-        else if (i == 1)
-            active = (kind == PI_STATUS_KIND_IDLE);
-        else
-            active = (kind == PI_STATUS_KIND_OFFLINE);
+        gdouble r = (i == 0) ? 0.19 : 0.87;
+        gdouble g = (i == 0) ? 0.76 : 0.76;
+        gdouble b = (i == 0) ? 0.47 : 0.12;
+        gboolean active = (i == 0) ? (kind == PI_STATUS_KIND_BUSY)
+                                   : (kind == PI_STATUS_KIND_IDLE);
 
         cy = top + i * (diameter + gap);
         pi_status_draw_lamp (cr, x, cy, radius, r, g, b, active);
@@ -506,7 +500,7 @@ pi_status_construct (XfcePanelPlugin *plugin)
     self->mode = xfce_panel_plugin_get_mode (plugin);
 
     self->area = gtk_drawing_area_new ();
-    gtk_widget_set_size_request (self->area, 18, 32);
+    gtk_widget_set_size_request (self->area, 18, 24);
     g_signal_connect (self->area, "draw",
                       G_CALLBACK (pi_status_plugin_draw), self);
 

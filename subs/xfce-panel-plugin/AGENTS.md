@@ -38,7 +38,7 @@ gcc -O2 -Wall -Wextra -o tmp/test_pi_status tmp/test_pi_status.c \
 - `.so` → `/usr/lib/xfce4/panel/plugins/libpi-status.so`（需 sudo）
 - `pi-status.desktop.in` → `/usr/share/xfce4/panel/plugins/pi-status.desktop`（root:root 644）
 - 本会话 `xfce4-panel -r` 不可靠；实测结束旧面板进程后由 xfce4-session 自动拉起（也可 `setsid xfce4-panel`）；加插件前先备份 `xfconf-query -c xfce4-panel -l -v`
-- 实测端到端：面板显示竖排三灯红绿灯（上绿=忙、中黄=闲、下红=离线），无面板文字，数字在 tooltip；见 `review/install-verification.md` 与 `review/traffic-light.png`
+- 实测端到端：面板显示竖排两灯（上绿=忙、下黄=闲，离线两灯都熄灭），无面板文字，数字在 tooltip；旧三灯截图见 `review/traffic-light.png`，两灯截图见 `review/two-lamps.png`
 - 不要安装到系统目录/重载面板，除非任务明确要求
 
 ## 状态文件契约
@@ -48,8 +48,8 @@ gcc -O2 -Wall -Wextra -o tmp/test_pi_status tmp/test_pi_status.c \
 
 ## API 要点（libxfce4panel-2.0 / 4.20.9）
 - `XFCE_PANEL_PLUGIN_REGISTER(pi_status_construct)` 展开后导出 `xfce_panel_module_construct`；模块名 `pi-status` 对应 `libpi-status.so`；desktop 里 `X-XFCE-Module=pi-status`、`X-XFCE-API=2.0`、`X-XFCE-Internal=false`
-- 构造里 `gtk_container_add(GTK_CONTAINER(plugin), area)` + `xfce_panel_plugin_add_action_widget(plugin, area)`（XfcePanelPlugin 本身是 GtkEventBox）；`area` 为 `GtkDrawingArea`，"draw" 回调用 Cairo 根据 allocation 自绘竖排三灯
-- `size-changed` 回调重绘并返回 `TRUE`；`mode-changed` 回调第二参数是 `XfcePanelPluginMode`（HORIZONTAL / VERTICAL / DESKBAR），当前只记录模式并重绘（红绿灯始终竖排）
+- 构造里 `gtk_container_add(GTK_CONTAINER(plugin), area)` + `xfce_panel_plugin_add_action_widget(plugin, area)`（XfcePanelPlugin 本身是 GtkEventBox）；`area` 为 `GtkDrawingArea`，"draw" 回调用 Cairo 根据 allocation 自绘竖排两灯
+- `size-changed` 回调重绘并返回 `TRUE`；`mode-changed` 回调第二参数是 `XfcePanelPluginMode`（HORIZONTAL / VERTICAL / DESKBAR），当前只记录模式并重绘（两灯始终竖排）
 - `free-data` 回调里必须移除 timer（`g_clear_handle_id(&id, g_source_remove)`）、`g_file_monitor_cancel()` + `g_clear_object()`、释放状态结构
 - 刷新：`g_timeout_add_seconds(1, ...)` 全量扫描 + `GFileMonitor` 监听状态目录立即重扫；状态目录在首个 Pi 会话启动前可能不存在，monitor 创建失败不报错，timer 回调里按需重试
 - 菜单只有 `xfce_panel_plugin_menu_show_about(plugin)` + `about` 信号；libxfce4panel-2.0 **没有** `xfce_panel_plugin_about()`，回调里用 `gtk_show_about_dialog(NULL, ...)`
@@ -60,6 +60,7 @@ gcc -O2 -Wall -Wextra -o tmp/test_pi_status tmp/test_pi_status.c \
 - `g_key_file_get_start_group()` 返回**新分配**的字符串（`G_GNUC_MALLOC`），用完要 `g_free()`
 - `g_get_user_runtime_dir()` 在 `XDG_RUNTIME_DIR` 未设置时返回 `~/.cache`（实测 GLib 2.90），不是空；要匹配扩展契约必须直接读 `XDG_RUNTIME_DIR`，回退 `/tmp/pi-status-<uid>/pi-status`
 - `g_mkdtemp_full()` 返回的就是传入 template 的指针本身，不要先 `g_free(tmpl)` 再使用返回值（会 double free）
-- 2026-12-29 起不用主题图标/文本：Cairo 自绘竖排三灯（上绿忙、中黄闲、下红离线），GtkDrawingArea `draw` 回调按 allocation 自适应尺寸；`PiStatusKind` 枚举区分三态，`pi_status_format()` 只返回 kind + tooltip
+- 2026-12-29 起不用主题图标/文本：Cairo 自绘竖排灯，GtkDrawingArea `draw` 回调按 allocation 自适应尺寸；`PiStatusKind` 仍区分三态，`pi_status_format()` 只返回 kind + tooltip
+- 2027-01-02 起改为竖排两灯（上绿忙、下黄闲，离线两灯都熄灭），初始尺寸 18×24；枚举保留 OFFLINE 只为 tooltip 与测试兼容
 - tooltip 固定格式：`Pi：工作中 N / 共 M 个会话`、`Pi：空闲，共 M 个会话`、`Pi：没有运行中的会话`（面板本身不显示数字/文字）
 - 不要在 `src/` 里用 meson（本机无 meson，PLAN 要求 Makefile + gcc）

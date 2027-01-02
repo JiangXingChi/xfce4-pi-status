@@ -1,7 +1,7 @@
 # Pi 状态面板 AGENTS.md
 
 ## 项目
-Xfce 面板以竖排红绿灯显示本机 Pi（pi-coding-agent）忙闲状态（上绿=忙、中黄=闲、下红=离线），面板无文字，数量在 tooltip；无配置、无弹窗。
+Xfce 面板以竖排两盏灯显示本机 Pi（pi-coding-agent）忙闲状态（上绿=忙、下黄=闲；离线时两灯都熄灭），面板无文字，数量在 tooltip；无配置、无弹窗。
 
 ## 结构
 - `subs/pi-extension/`：Pi 扩展，监听生命周期事件写状态文件
